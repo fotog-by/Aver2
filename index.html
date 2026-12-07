@@ -15,16 +15,16 @@
     :root{--bg:#0a0a0a;--fg:#f5f5f5;--muted:#666;--accent:#4ade80;--warn:#fbbf24;--danger:#ef4444;--card:#171717;--border:#262626}
     *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none}
     body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
-    header{padding:16px 20px 8px;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+    header{padding:16px 20px 8px;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;cursor:pointer}
     main{flex:1;padding:0 20px;display:flex;flex-direction:column}
     .status{display:flex;align-items:center;gap:8px;margin:20px 0 4px;font-size:15px;font-weight:500}
     .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
     .dot.timing{background:var(--accent);animation:pulse 1.5s infinite}
     .dot.done{background:var(--warn)}.dot.error{background:var(--danger)}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-    .big{font-size:96px;font-weight:700;line-height:1;letter-spacing:-4px;margin:8px 0 4px;font-variant-numeric:tabular-nums;min-height:1.1em}
-    .big .unit{font-size:24px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:6px}
-    .sub{font-size:15px;color:var(--muted);margin-bottom:20px;min-height:1.3em;line-height:1.3}
+    .big{font-size:96px;font-weight:700;line-height:1;letter-spacing:-4px;margin:8px 0 4px;font-variant-numeric:tabular-nums;min-height:1.05em;display:flex;align-items:baseline}
+    .big .unit{font-size:24px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:8px}
+    .sub{font-size:15px;color:var(--muted);margin-bottom:20px;min-height:1.4em;line-height:1.4}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
     .cell{background:var(--card);border-radius:12px;padding:14px}
     .cell .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
@@ -45,7 +45,7 @@
     dialog h2{margin:0 0 12px;font-size:18px}
     dialog textarea{width:100%;min-height:280px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
     dialog .buttons{display:flex;gap:8px;margin-top:12px}
-    .debug{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);background:var(--card);border-radius:8px;padding:10px;margin:12px 0;max-height:100px;overflow-y:auto;white-space:pre-wrap;display:none}
+    .debug{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);background:var(--card);border-radius:8px;padding:10px;margin:12px 0;max-height:120px;overflow-y:auto;white-space:pre-wrap;display:none}
     .debug.show{display:block}
   </style>
 </head>
@@ -60,7 +60,7 @@
       <div class="desc" id="resultDesc"></div>
     </div>
     <div class="grid">
-      <div class="cell"><div class="label">Текущая GPS</div><div class="value" id="gpsSpeed">0 км/ч</div></div>
+      <div class="cell"><div class="label">Текущая GPS</div><div class="value" id="gpsSpeed">—</div></div>
       <div class="cell"><div class="label">Курс</div><div class="value" id="heading">—</div></div>
       <div class="cell"><div class="label">Время</div><div class="value" id="elapsed">—</div></div>
       <div class="cell"><div class="label">Пройдено</div><div class="value" id="distance">—</div></div>
@@ -70,7 +70,7 @@
     <div class="debug" id="debug"></div>
     <div class="actions">
       <button id="startBtn">Старт</button>
-      <button id="testSimBtn" class="secondary">Симуляция</button>
+      <button id="testSimBtn" class="secondary">Тест: симуляция</button>
       <button id="settingsBtn" class="secondary">Настройки / данные</button>
     </div>
   </main>
@@ -78,7 +78,7 @@
   <dialog id="settingsDialog">
     <h2>Данные сегментов</h2>
     <p style="font-size:12px;color:var(--muted);margin:0 0 8px">
-      JSON с массивами <code>gates[]</code> и <code>segments[]</code>. По умолчанию загружено из <code>zones.js</code>.
+      JSON с массивами <code>gates[]</code> и <code>segments[]</code>. Загружено из <code>zones.js</code>.
     </p>
     <textarea id="dataTextarea" spellcheck="false"></textarea>
     <div class="buttons">
@@ -216,7 +216,7 @@
     if (state.phase === 'IDLE') {
       setStatus('Ожидание', 'idle');
       els.mainValue.textContent = '0';
-      els.mainUnit.textContent = '';
+      els.mainUnit.textContent = 'км/ч';
       if (state.watchId != null) {
         if (!state.data.segments.length) {
           els.subText.textContent = 'Нет загруженных зон. Проверьте zones.js';
@@ -227,8 +227,9 @@
         }
       } else {
         els.subText.textContent = 'Нажмите «Старт», чтобы начать отслеживание';
+        // Сбрасываем GPS-поля только когда слежение выключено
+        els.gpsSpeed.textContent = '—'; els.heading.textContent = '—';
       }
-      // НЕ сбрасываем gpsSpeed и heading в IDLE, чтобы видеть последние значения
       els.elapsed.textContent = '—'; els.distance.textContent = '—';
       els.resultBanner.classList.remove('show');
       els.startBtn.textContent = state.watchId != null ? 'Стоп' : 'Старт';
@@ -278,7 +279,7 @@
     updateHeading(p);
     debugLog(`GPS ${p.lat.toFixed(5)},${p.lon.toFixed(5)} acc=${p.acc.toFixed(0)} hdg=${state.heading?.toFixed(0) ?? '—'}`);
 
-    // ОБНОВЛЕНИЕ ПОЛЕЙ GPS (всегда, даже если стоим)
+    // ВСЕГДА обновляем поля GPS (даже если стоим)
     const spd = (p.speed != null && p.speed >= 0) ? (p.speed * 3.6) : 0;
     els.gpsSpeed.textContent = spd.toFixed(0) + ' км/ч';
     els.heading.textContent = state.heading != null ? Math.round(state.heading) + '°' : '—';
@@ -395,8 +396,13 @@
 
   async function startTracking() {
     if (!navigator.geolocation) { setStatus('GPS недоступен', 'error'); return; }
-    if (!window.isSecureContext) { setStatus('Нужен HTTPS', 'error'); els.subText.textContent = 'Геолокация работает только по https://'; return; }
+    if (!window.isSecureContext) {
+      setStatus('Нужен HTTPS', 'error');
+      els.subText.textContent = 'Геолокация работает только по https://';
+      return;
+    }
 
+    // 1) Сначала GPS (не теряем user gesture)
     if (state.watchId != null) navigator.geolocation.clearWatch(state.watchId);
     state.heading = null; state.headingHistory = [];
     state.lastPoint = null; state.lastAccepted = null;
@@ -408,6 +414,7 @@
       enableHighAccuracy: true, maximumAge: 0, timeout: 20000,
     });
 
+    // 2) Потом wakeLock
     try {
       if ('wakeLock' in navigator) {
         state.wakeLock = await navigator.wakeLock.request('screen');
@@ -416,6 +423,7 @@
       }
     } catch (e) { debugLog('wakeLock: ' + e.message); }
 
+    // 3) Диагностика
     if (navigator.permissions?.query) {
       try {
         const perm = await navigator.permissions.query({ name: 'geolocation' });
@@ -477,7 +485,6 @@
     const endGate   = state.data.gates.find(g => g.id === seg.endGate);
     if (!startGate || !endGate) { alert('Ворота сегмента не найдены'); return; }
 
-    // Сброс состояния
     state.heading = null; state.headingHistory = []; state.lastPoint = null; state.lastAccepted = null;
     resetToIdle();
 
@@ -494,4 +501,37 @@
     for (let i = 0; i <= totalSteps; i++) {
       onPosition({
         coords: {
-          latitude:  startLat + d
+          latitude:  startLat + dLatPerM * stepM * i,
+          longitude: startLon + dLonPerM * stepM * i,
+          accuracy: 5, speed: speedMps, heading: br,
+        },
+        timestamp: startT + i * dtMs,
+      });
+    }
+    debugLog('симуляция завершена');
+  });
+
+  // ============ debug ============
+  const debugLines = [];
+  function debugLog(msg) {
+    debugLines.push(new Date().toLocaleTimeString() + ' ' + msg);
+    if (debugLines.length > 30) debugLines.shift();
+    els.debug.textContent = debugLines.join('\n');
+  }
+  let taps = 0, tapTimer = null;
+  els.header.addEventListener('click', () => {
+    taps++; clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => taps = 0, 800);
+    if (taps >= 3) { els.debug.classList.toggle('show'); taps = 0; }
+  });
+
+  // ============ PWA ============
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => debugLog('SW: '+e.message)));
+  }
+
+  updateHeader();
+  render();
+  </script>
+</body>
+</html>
