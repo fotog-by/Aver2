@@ -1,4 +1,4 @@
-const CACHE = 'avgspeed-v4-zones';   // было v3-zones
+const CACHE = 'avgspeed-v7-sim';
 const ASSETS = [
   './',
   './index.html',
