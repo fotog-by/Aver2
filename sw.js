@@ -1,4 +1,4 @@
-const CACHE = 'avgspeed-v7-sim';
+const CACHE = 'avgspeed-v8-final';
 const ASSETS = [
   './',
   './index.html',
@@ -20,5 +20,22 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  const req = e.request;
+  
+  // HTML — network-first (свежесть важнее скорости)
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    e.respondWith(
+      fetch(req)
+        .then(r => {
+          const copy = r.clone();
+          caches.open(CACHE).then(c => c.put(req, copy));
+          return r;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+  
+  // Статика (иконки, zones.js) — cache-first (скорость важнее)
+  e.respondWith(caches.match(req).then(r => r || fetch(req)));
 });
