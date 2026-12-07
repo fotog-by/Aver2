@@ -7,89 +7,181 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="AvgSpeed">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#121212">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/icon.svg">
   <title>AvgSpeed</title>
   <style>
-    :root{--bg:#0a0a0a;--fg:#f5f5f5;--muted:#666;--accent:#4ade80;--warn:#fbbf24;--danger:#ef4444;--card:#171717;--border:#262626}
-    *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none}
-    body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
-    header{padding:16px 20px 8px;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;cursor:pointer}
-    main{flex:1;padding:0 20px;display:flex;flex-direction:column}
-    .status{display:flex;align-items:center;gap:8px;margin:20px 0 4px;font-size:15px;font-weight:500}
-    .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
-    .dot.timing{background:var(--accent);animation:pulse 1.5s infinite}
-    .dot.done{background:var(--warn)}.dot.error{background:var(--danger)}
-    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-    .big{font-size:96px;font-weight:700;line-height:1;letter-spacing:-4px;margin:8px 0 4px;font-variant-numeric:tabular-nums;min-height:1.05em;display:flex;align-items:baseline}
-    .big .unit{font-size:24px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:8px}
-    .sub{font-size:15px;color:var(--muted);margin-bottom:20px;min-height:1.4em;line-height:1.4}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-    .cell{background:var(--card);border-radius:12px;padding:14px}
-    .cell .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-    .cell .value{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-    .cell .value.mono{font-size:18px;word-break:break-word}.cell.wide{grid-column:1/-1}
-    button{font:inherit;font-weight:600;background:var(--accent);color:#0a0a0a;border:0;border-radius:12px;padding:16px 20px;width:100%;cursor:pointer;transition:opacity .15s}
-    button:active{opacity:.7}
-    button.secondary{background:var(--card);color:var(--fg);border:1px solid var(--border)}
-    .actions{margin-top:auto;padding-bottom:20px;display:flex;flex-direction:column;gap:10px}
-    .result-banner{border-radius:12px;padding:16px;margin:12px 0;display:none}
-    .result-banner.pass{background:rgba(74,222,128,.15);border:1px solid var(--accent)}
-    .result-banner.fail{background:rgba(239,68,68,.15);border:1px solid var(--danger)}
-    .result-banner.show{display:block}
-    .result-banner .title{font-size:14px;font-weight:600;margin-bottom:4px}
-    .result-banner .desc{font-size:13px;color:var(--muted)}
-    dialog{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:16px;padding:20px;max-width:90vw;width:500px}
-    dialog::backdrop{background:rgba(0,0,0,.7)}
-    dialog h2{margin:0 0 12px;font-size:18px}
-    dialog textarea{width:100%;min-height:280px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
-    dialog .buttons{display:flex;gap:8px;margin-top:12px}
-    .debug{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);background:var(--card);border-radius:8px;padding:10px;margin:12px 0;max-height:120px;overflow-y:auto;white-space:pre-wrap;display:none}
-    .debug.show{display:block}
+    :root {
+      --bg: #121212; --card: #1e1e1e; --fg: #f5f5f5; --muted: #888;
+      --accent: #4ade80; --warn: #fbbf24; --danger: #ef4444;
+      --border: #333; --dark-card: #252525;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; user-select: none; height: 100%; }
+    body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); display: flex; flex-direction: column; }
+    
+    .top-controls { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0; }
+    .status-btn { background: var(--dark-card); color: var(--fg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+    
+    .segment-card { display: flex; align-items: center; justify-content: space-between; background: var(--dark-card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin: 20px 20px 0; }
+    .car-type { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 10px; text-transform: uppercase; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+    .car-type.active { color: var(--fg); background: #333; }
+    .car-icon { width: 24px; height: 24px; fill: currentColor; }
+    .segment-info { flex: 1; text-align: center; font-size: 14px; font-weight: 500; line-height: 1.3; padding: 0 10px; }
+    .icon-btn { background: var(--dark-card); border: 1px solid var(--border); border-radius: 12px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); }
+    .icon-btn:active { background: #333; }
+
+    .speedometer-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 20px; }
+    .gauge-container { position: relative; width: 280px; height: 280px; display: flex; justify-content: center; align-items: center; }
+    
+    .gauge-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .gauge-text { text-align: center; z-index: 10; display: flex; flex-direction: column; align-items: center; }
+    .speed-value { font-size: 96px; font-weight: 800; line-height: 1; color: var(--danger); letter-spacing: -4px; text-shadow: 0 0 20px rgba(239, 68, 68, 0.4); transition: color 0.3s; }
+    .speed-value.ok { color: var(--accent); text-shadow: 0 0 20px rgba(74, 222, 128, 0.4); }
+    .speed-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 8px; font-weight: 600; }
+    
+    .limit-circle { position: absolute; top: 20px; right: 20px; width: 70px; height: 70px; border-radius: 50%; background: var(--bg); border: 4px solid var(--danger); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: var(--fg); z-index: 20; }
+    
+    .hint-text { font-size: 14px; color: var(--muted); font-weight: 600; margin-top: 10px; text-align: center; min-height: 1.4em; line-height: 1.4; transition: color 0.3s; }
+    .hint-text.danger { color: var(--danger); animation: pulse-red 1.5s infinite; }
+    .hint-text.ok { color: var(--accent); }
+    .hint-text.stop-mode { color: var(--danger); font-size: 16px; animation: pulse-red 1s infinite; }
+    @keyframes pulse-red { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .target-arrow {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 15;
+      transition: transform 0.3s ease-out, opacity 0.3s;
+      opacity: 0;
+    }
+    .target-arrow.show { opacity: 1; animation: arrow-pulse 1s infinite; }
+    @keyframes arrow-pulse {
+      0%, 100% { filter: drop-shadow(0 0 4px var(--danger)); }
+      50% { filter: drop-shadow(0 0 12px var(--danger)); }
+    }
+    .target-label {
+      position: absolute; z-index: 16;
+      font-size: 12px; font-weight: 800; color: var(--danger);
+      background: var(--bg); border: 2px solid var(--danger); border-radius: 8px;
+      padding: 2px 6px; pointer-events: none;
+      opacity: 0; transition: opacity 0.3s;
+      white-space: nowrap;
+    }
+    .target-label.show { opacity: 1; animation: pulse-red 1s infinite; }
+    .target-label.stop-label { background: var(--danger); color: #fff; border-color: var(--danger); font-size: 13px; padding: 4px 10px; border-radius: 10px; }
+
+    .stats-row { display: flex; justify-content: space-around; background: var(--dark-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 10px; margin: 20px; }
+    .stat-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .stat-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .gps-status { text-align: center; font-size: 11px; color: var(--muted); padding-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .debug { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); background: var(--card); border-radius: 8px; padding: 10px; margin: 12px 20px; max-height: 120px; overflow-y: auto; white-space: pre-wrap; display: none; }
+    .debug.show { display: block; }
+    
+    dialog { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 16px; padding: 20px; max-width: 90vw; width: 500px; }
+    dialog::backdrop { background: rgba(0,0,0,0.8); }
+    dialog h2 { margin: 0 0 12px; font-size: 18px; }
+    dialog textarea { width: 100%; min-height: 200px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
+    dialog .buttons { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    dialog button { padding: 12px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; flex: 1; min-width: 100px; }
+    dialog button.primary { background: var(--accent); color: #000; }
+    dialog button.secondary { background: var(--border); color: var(--fg); }
   </style>
 </head>
 <body>
-  <header id="appHeader">AvgSpeed · PWA</header>
-  <main>
-    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Ожидание</span></div>
-    <div class="big"><span id="mainValue">0</span><span class="unit" id="mainUnit"></span></div>
-    <div class="sub" id="subText">Нажмите «Старт», чтобы начать отслеживание</div>
-    <div class="result-banner" id="resultBanner">
-      <div class="title" id="resultTitle"></div>
-      <div class="desc" id="resultDesc"></div>
+  <div class="top-controls">
+    <button id="autoSearchBtn" class="status-btn">АВТОПОИСК КАМЕР: ВКЛ (0)</button>
+    <button id="mainActionBtn" class="status-btn active">СТАРТ</button>
+  </div>
+
+  <div class="segment-card">
+    <div class="car-type active" id="carTypePassenger">
+      <svg class="car-icon" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+      ЛЕГКОВАЯ
     </div>
-    <div class="grid">
-      <div class="cell"><div class="label">Текущая GPS</div><div class="value" id="gpsSpeed">—</div></div>
-      <div class="cell"><div class="label">Курс</div><div class="value" id="heading">—</div></div>
-      <div class="cell"><div class="label">Время</div><div class="value" id="elapsed">—</div></div>
-      <div class="cell"><div class="label">Пройдено</div><div class="value" id="distance">—</div></div>
-      <div class="cell wide"><div class="label">Сегмент</div><div class="value mono" id="segmentName">не выбран</div></div>
-      <div class="cell wide"><div class="label">Лимит</div><div class="value mono" id="limit">—</div></div>
+    <div class="segment-info" id="segmentName">Не выбран</div>
+    <div style="display: flex; gap: 8px;">
+      <button class="icon-btn" id="editBtn" title="Настройки">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+      </button>
+      <button class="icon-btn" id="resetBtn" title="Сброс">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+      </button>
     </div>
-    <div class="debug" id="debug"></div>
-    <div class="actions">
-      <button id="startBtn">Старт</button>
-      <button id="testSimBtn" class="secondary">Тест: симуляция</button>
-      <button id="settingsBtn" class="secondary">Настройки / данные</button>
+  </div>
+
+  <div class="speedometer-area">
+    <div class="gauge-container" id="gaugeContainer">
+      <svg class="gauge-svg" viewBox="0 0 200 200" id="gaugeSvg">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="#333" stroke-width="12" stroke-dasharray="424" stroke-dashoffset="0" stroke-linecap="round"/>
+        <circle id="activeArc" cx="100" cy="100" r="90" fill="none" stroke="var(--danger)" stroke-width="12" stroke-dasharray="424" stroke-dashoffset="424" stroke-linecap="round"/>
+        <g id="targetArrow" style="transform-origin: 100px 100px; transform: rotate(0deg); opacity: 0;">
+          <polygon points="100,2 94,16 106,16" fill="var(--danger)"/>
+        </g>
+      </svg>
+      
+      <div class="gauge-text">
+        <div class="speed-value" id="avgSpeedValue">0</div>
+        <div class="speed-label">Средняя скорость</div>
+      </div>
+      
+      <div class="limit-circle" id="limitCircle">—</div>
+      <div class="target-label" id="targetLabel">↓ 0</div>
     </div>
-  </main>
+    
+    <div class="hint-text" id="hintText">Нажмите «Старт»</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-value" id="distanceVal">0.00 км</div>
+      <div class="stat-label">Пройдено</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="timeVal">00:00</div>
+      <div class="stat-label">Время</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="currentSpeedVal">0 км/ч</div>
+      <div class="stat-label">Текущая</div>
+    </div>
+  </div>
+
+  <div class="gps-status" id="gpsStatus">GPS: ожидание</div>
+  <div class="debug" id="debug"></div>
 
   <dialog id="settingsDialog">
     <h2>Данные сегментов</h2>
-    <p style="font-size:12px;color:var(--muted);margin:0 0 8px">
-      JSON с массивами <code>gates[]</code> и <code>segments[]</code>. Загружено из <code>zones.js</code>.
-    </p>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 8px">JSON с массивами gates[] и segments[].</p>
     <textarea id="dataTextarea" spellcheck="false"></textarea>
+    
+    <div style="margin-top:12px;">
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">
+        Скорость симуляции (км/ч):
+      </label>
+      <input id="simSpeedInput" type="number" value="85" min="0" max="250" step="5"
+             style="width:100%;padding:10px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:16px;">
+    </div>
+
     <div class="buttons">
-      <button id="saveData">Сохранить</button>
+      <button id="simulateBtn" class="primary">Симуляция</button>
+      <button id="saveData" class="secondary">Сохранить</button>
       <button id="cancelData" class="secondary">Отмена</button>
     </div>
   </dialog>
 
   <script src="zones.js"></script>
   <script>
-  // ============ utils ============
+  window.addEventListener('error', (e) => {
+    const d = document.getElementById('debug');
+    if (d) { d.classList.add('show'); d.textContent = 'JS ERROR: ' + e.message + '\n' + (e.filename || '') + ':' + e.lineno; }
+  });
+  const on = (el, ev, fn) => el && el.addEventListener(ev, fn);
+
   const R = Math.PI / 180;
   const rad = d => d * R, deg = r => r / R;
   const haversineM = (a, b) => {
@@ -111,178 +203,226 @@
     const mPerDegLat = 111320, mPerDegLon = 111320*Math.cos(rad(gate.lat));
     const dLat = (p.lat-gate.lat)*mPerDegLat, dLon = (p.lon-gate.lon)*mPerDegLon;
     const nLat = Math.cos(rad(gate.normal)), nLon = Math.sin(rad(gate.normal));
-    return {
-      along:   dLat*nLat + dLon*nLon,
-      lateral: dLat*(-nLon) + dLon*nLat,
-    };
+    return { along: dLat*nLat + dLon*nLon, lateral: dLat*(-nLon) + dLon*nLat };
   }
 
   function crossedGate(prev, cur, gate, heading) {
     const gp = projectOnNormal(prev, gate), gc = projectOnNormal(cur, gate);
     if (!(gp.along < 0 && gc.along >= 0)) return false;
-    if (Math.abs(gc.lateral) > (gate.halfWidthM ?? 15)) return false;
+    if (Math.abs(gc.lateral) > (gate.halfWidthM ?? 20)) return false;
     if (heading != null && angleDiff(heading, gate.normal) > (gate.tolDeg ?? 45)) return false;
     return true;
   }
 
-  // ============ Загрузка данных из zones.js ============
   function buildDataFromZones(Z) {
-    const gates = [];
-    const segments = [];
+    const gates = [], segments = [];
     Z.forEach((row, idx) => {
       const [name, bidirectional, lat1, lon1, lat2, lon2, limit1, limit2] = row;
-      const p1 = { lat: lat1, lon: lon1 };
-      const p2 = { lat: lat2, lon: lon2 };
-      const brFwd = bearing(p1, p2);
-      const brRev = bearing(p2, p1);
-
+      const p1 = { lat: lat1, lon: lon1 }, p2 = { lat: lat2, lon: lon2 };
+      const brFwd = bearing(p1, p2), brRev = bearing(p2, p1);
       let distanceM = haversineM(p1, p2);
       const km = name.match(/(\d+\.\d+)\s*-\s*(\d+\.\d+)/);
-      if (km) {
-        const d = Math.abs(parseFloat(km[1]) - parseFloat(km[2]));
-        if (d > 0.1 && d < 100) distanceM = d * 1000;
-      }
-
-      gates.push({ id:`z${idx}_a`,  lat:lat1, lon:lon1, normal:brFwd, halfWidthM:20, tolDeg:45 });
-      gates.push({ id:`z${idx}_b`,  lat:lat2, lon:lon2, normal:brFwd, halfWidthM:20, tolDeg:45 });
+      if (km) { const d = Math.abs(parseFloat(km[1]) - parseFloat(km[2])); if (d > 0.1 && d < 100) distanceM = d * 1000; }
+      
+      gates.push({ id:`z${idx}_a`, lat:lat1, lon:lon1, normal:brFwd, halfWidthM:20, tolDeg:45 });
+      gates.push({ id:`z${idx}_b`, lat:lat2, lon:lon2, normal:brFwd, halfWidthM:20, tolDeg:45 });
       segments.push({ id:`z${idx}_f`, name, startGate:`z${idx}_a`, endGate:`z${idx}_b`, distanceM, limit: limit1 });
-
+      
       if (bidirectional) {
         gates.push({ id:`z${idx}_ar`, lat:lat1, lon:lon1, normal:brRev, halfWidthM:20, tolDeg:45 });
         gates.push({ id:`z${idx}_br`, lat:lat2, lon:lon2, normal:brRev, halfWidthM:20, tolDeg:45 });
-        segments.push({
-          id:`z${idx}_r`,
-          name: name.replace(/\(оба напр\.\)/i, '(обр.)'),
-          startGate:`z${idx}_br`, endGate:`z${idx}_ar`,
-          distanceM, limit: limit2 || limit1,
-        });
+        segments.push({ id:`z${idx}_r`, name: name.replace(/\(оба напр\.\)/i, '(обр.)'), startGate:`z${idx}_br`, endGate:`z${idx}_ar`, distanceM, limit: limit2 || limit1 });
       }
     });
     return { gates, segments };
   }
 
   const HAS_ZONES = typeof window.Z !== 'undefined' && Array.isArray(window.Z);
-  const DATA_VERSION = 'v4-zones';
+  const DATA_VERSION = 'v7-sim';
   let DEFAULT_DATA;
   if (HAS_ZONES && localStorage.getItem('avgSpeedDataVersion') !== DATA_VERSION) {
     DEFAULT_DATA = buildDataFromZones(window.Z);
     localStorage.setItem('avgSpeedData', JSON.stringify(DEFAULT_DATA));
     localStorage.setItem('avgSpeedDataVersion', DATA_VERSION);
   } else {
-    DEFAULT_DATA = JSON.parse(localStorage.getItem('avgSpeedData') || 'null')
-      || (HAS_ZONES ? buildDataFromZones(window.Z) : { gates: [], segments: [] });
+    DEFAULT_DATA = JSON.parse(localStorage.getItem('avgSpeedData') || 'null') || (HAS_ZONES ? buildDataFromZones(window.Z) : { gates: [], segments: [] });
   }
 
-  // ============ state ============
   const state = {
-    data: DEFAULT_DATA,
-    phase: 'IDLE',
-    segment: null, startTime: 0, elapsedMs: 0, distanceM: 0,
+    data: DEFAULT_DATA, phase: 'IDLE', segment: null,
+    startTime: 0, elapsedMs: 0, distanceM: 0,
     lastAccepted: null, lastPoint: null,
-    heading: null, headingHistory: [],
-    watchId: null, wakeLock: null,
+    heading: null, headingHistory: [], currentSpeed: 0,
+    watchId: null, wakeLock: null, autoSearch: true,
+    simTimer: null,
   };
 
-  // ============ DOM ============
   const $ = id => document.getElementById(id);
   const els = {
-    header: $('appHeader'),
-    dot: $('dot'), statusText: $('statusText'), mainValue: $('mainValue'), mainUnit: $('mainUnit'),
-    subText: $('subText'), gpsSpeed: $('gpsSpeed'), heading: $('heading'), elapsed: $('elapsed'),
-    distance: $('distance'), segmentName: $('segmentName'), limit: $('limit'),
-    startBtn: $('startBtn'), testSimBtn: $('testSimBtn'), settingsBtn: $('settingsBtn'),
+    autoSearchBtn: $('autoSearchBtn'), mainActionBtn: $('mainActionBtn'),
+    segmentName: $('segmentName'), carTypePassenger: $('carTypePassenger'),
+    editBtn: $('editBtn'), resetBtn: $('resetBtn'),
+    avgSpeedValue: $('avgSpeedValue'), limitCircle: $('limitCircle'),
+    hintText: $('hintText'), activeArc: $('activeArc'),
+    targetArrow: $('targetArrow'), targetLabel: $('targetLabel'),
+    gaugeSvg: $('gaugeSvg'), gaugeContainer: $('gaugeContainer'),
+    distanceVal: $('distanceVal'), timeVal: $('timeVal'), currentSpeedVal: $('currentSpeedVal'),
+    gpsStatus: $('gpsStatus'), debug: $('debug'),
     settingsDialog: $('settingsDialog'), dataTextarea: $('dataTextarea'),
     saveData: $('saveData'), cancelData: $('cancelData'),
-    resultBanner: $('resultBanner'), resultTitle: $('resultTitle'), resultDesc: $('resultDesc'),
-    debug: $('debug'),
+    simSpeedInput: $('simSpeedInput'), simulateBtn: $('simulateBtn'),
   };
 
-  const fmtTime = ms => { const s = Math.floor(ms/1000), m = Math.floor(s/60); return `${m}:${String(s%60).padStart(2,'0')}`; };
+  const fmtTime = ms => { const s = Math.floor(ms/1000), m = Math.floor(s/60); return `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
   const fmtDist = m => m < 1000 ? Math.round(m)+' м' : (m/1000).toFixed(2)+' км';
 
-  function setStatus(text, cls) { els.statusText.textContent = text; els.dot.className = 'dot ' + cls; }
+  const MAX_SCALE = 160;
+  const ARC_LENGTH = 424;
+  const ARC_START_ANGLE = 135;
 
   function updateHeader() {
-    const n = state.data.segments.length;
-    els.header.textContent = n ? `AvgSpeed · ${n} участков` : 'AvgSpeed · нет данных';
+    els.autoSearchBtn.textContent = `АВТОПОИСК КАМЕР: ${state.autoSearch ? 'ВКЛ' : 'ВЫКЛ'} (${state.data.segments.length})`;
   }
 
-  // ============ render ============
+  function speedToAngle(speed) {
+    const pct = Math.max(0, Math.min(1, speed / MAX_SCALE));
+    return ARC_START_ANGLE + pct * 270;
+  }
+
+  function positionTargetArrow(targetSpeed, isStop = false) {
+    if (targetSpeed == null) {
+      els.targetArrow.style.opacity = 0;
+      els.targetLabel.classList.remove('show');
+      els.targetLabel.classList.remove('stop-label');
+      return;
+    }
+    const clamped = Math.max(0, Math.min(MAX_SCALE, targetSpeed));
+    const angle = speedToAngle(clamped);
+    els.targetArrow.style.transform = `rotate(${angle}deg)`;
+    els.targetArrow.style.opacity = 1;
+
+    if (isStop) {
+      els.targetLabel.style.left = '20px';
+      els.targetLabel.style.top  = '210px';
+      els.targetLabel.textContent = '⏸ СТОП';
+      els.targetLabel.classList.add('stop-label');
+    } else {
+      const radAng = (angle - 90) * R;
+      const cx = 140, cy = 140;
+      const r = 120;
+      const x = cx + r * Math.cos(radAng);
+      const y = cy + r * Math.sin(radAng);
+      els.targetLabel.style.left = (x - 20) + 'px';
+      els.targetLabel.style.top  = (y - 12) + 'px';
+      els.targetLabel.textContent = '↓ ' + Math.round(targetSpeed);
+      els.targetLabel.classList.remove('stop-label');
+    }
+    els.targetLabel.classList.add('show');
+  }
+
+  function computeTarget(seg, drivenM, elapsedMs, remainingM) {
+    if (remainingM <= 0) return { mode: 'ok' };
+    const limitMs = seg.limit / 3.6;
+    const elapsedS = elapsedMs / 1000;
+    const totalDistM = drivenM + remainingM;
+    const maxTotalS = totalDistM / limitMs;
+    const leftS = maxTotalS - elapsedS;
+
+    if (leftS <= 0) {
+      return { mode: 'stop', stopSeconds: Math.abs(leftS) };
+    }
+    const targetMs = remainingM / leftS;
+    return { mode: 'speed', targetSpeed: targetMs * 3.6 };
+  }
+
+  function formatStopTime(sec) {
+    sec = Math.ceil(sec);
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    if (m === 0) return `${s} сек`;
+    if (s === 0) return `${m} мин`;
+    return `${m} мин ${s} сек`;
+  }
+
   function render() {
     const seg = state.segment;
-    els.segmentName.textContent = seg?.name ?? 'не выбран';
-    els.limit.textContent = seg ? seg.limit + ' км/ч' : '—';
-
-    if (state.phase === 'IDLE') {
-      setStatus('Ожидание', 'idle');
-      els.mainValue.textContent = '0';
-      els.mainUnit.textContent = 'км/ч';
-      if (state.watchId != null) {
-        if (!state.data.segments.length) {
-          els.subText.textContent = 'Нет загруженных зон. Проверьте zones.js';
-        } else if (state.lastPoint) {
-          updateNearest(state.lastPoint);
+    
+    els.mainActionBtn.textContent = (state.watchId || state.simTimer) ? 'СТОП' : 'СТАРТ';
+    els.mainActionBtn.classList.toggle('active', !state.watchId && !state.simTimer);
+    
+    els.segmentName.textContent = seg ? seg.name : (state.lastPoint ? 'Поиск ближайшего...' : 'Не выбран');
+    els.limitCircle.textContent = seg ? seg.limit : '—';
+    
+    const avg = state.distanceM > 0 && state.elapsedMs > 0 ? (state.distanceM / (state.elapsedMs/1000)) * 3.6 : 0;
+    state.avgSpeed = avg;
+    const over = seg && avg > seg.limit;
+    
+    els.avgSpeedValue.textContent = Math.round(avg);
+    els.avgSpeedValue.className = 'speed-value' + (over ? '' : ' ok');
+    
+    const pct = Math.min(avg / MAX_SCALE, 1);
+    els.activeArc.style.strokeDashoffset = ARC_LENGTH - (ARC_LENGTH * pct);
+    els.activeArc.style.stroke = over ? 'var(--danger)' : 'var(--accent)';
+    
+    els.distanceVal.textContent = fmtDist(state.distanceM);
+    els.timeVal.textContent = fmtTime(state.elapsedMs);
+    els.currentSpeedVal.textContent = Math.round(state.currentSpeed) + ' км/ч';
+    
+    if (state.phase === 'TIMING' && seg) {
+      const remainingM = Math.max(0, seg.distanceM - state.distanceM);
+      const calc = computeTarget(seg, state.distanceM, state.elapsedMs, remainingM);
+      
+      if (over) {
+        if (calc.mode === 'stop') {
+          positionTargetArrow(0, true);
+          els.hintText.className = 'hint-text stop-mode';
+          els.hintText.textContent = `Остановитесь на ${formatStopTime(calc.stopSeconds)}`;
         } else {
-          els.subText.textContent = 'Ждём первый GPS-фикс…';
+          positionTargetArrow(calc.targetSpeed, false);
+          els.hintText.className = 'hint-text danger';
+          els.hintText.textContent = `Снизить до ${Math.round(calc.targetSpeed)} км/ч`;
         }
       } else {
-        els.subText.textContent = 'Нажмите «Старт», чтобы начать отслеживание';
-        // Сбрасываем GPS-поля только когда слежение выключено
-        els.gpsSpeed.textContent = '—'; els.heading.textContent = '—';
+        positionTargetArrow(null);
+        els.hintText.className = 'hint-text ok';
+        els.hintText.textContent = `Осталось ${fmtDist(remainingM)}`;
       }
-      els.elapsed.textContent = '—'; els.distance.textContent = '—';
-      els.resultBanner.classList.remove('show');
-      els.startBtn.textContent = state.watchId != null ? 'Стоп' : 'Старт';
-    } else if (state.phase === 'TIMING') {
-      setStatus('В пути', 'timing');
-      const avg = state.distanceM > 0 && state.elapsedMs > 0 ? (state.distanceM / (state.elapsedMs/1000)) * 3.6 : null;
-      els.mainValue.textContent = avg != null ? avg.toFixed(1) : '0.0';
-      els.mainUnit.textContent = 'км/ч ср.';
-      const rem = seg ? Math.max(0, seg.distanceM - state.distanceM) : 0;
-      els.subText.textContent = seg ? `осталось ${fmtDist(rem)} из ${fmtDist(seg.distanceM)}` : '';
-      els.elapsed.textContent = fmtTime(state.elapsedMs);
-      els.distance.textContent = fmtDist(state.distanceM);
-      els.startBtn.textContent = 'Сброс';
-      els.resultBanner.classList.remove('show');
+    } else if (state.phase === 'IDLE') {
+      positionTargetArrow(null);
+      els.hintText.className = 'hint-text';
+      if (state.watchId || state.simTimer) {
+        if (state.lastPoint && state.data.segments.length) {
+          let best = null, bestD = Infinity;
+          for (const s of state.data.segments) {
+            const g = state.data.gates.find(gt => gt.id === s.startGate);
+            if (g) { const d = haversineM(state.lastPoint, g); if (d < bestD) { bestD = d; best = s; } }
+          }
+          if (best && bestD < 50000) {
+            els.segmentName.textContent = best.name;
+            els.hintText.textContent = `До въезда ${fmtDist(bestD)}`;
+          }
+        }
+      } else {
+        els.hintText.textContent = 'Нажмите «СТАРТ» для отслеживания';
+      }
     } else if (state.phase === 'DONE') {
-      setStatus('Готово', 'done');
-      els.startBtn.textContent = 'Новая поездка';
-    } else if (state.phase === 'ERROR') {
-      setStatus('Ошибка', 'error');
-      els.startBtn.textContent = 'Повторить';
+      positionTargetArrow(null);
+      els.hintText.className = 'hint-text ok';
+      els.hintText.textContent = 'Готово!';
     }
-  }
-
-  function updateNearest(pos) {
-    let best = null, bestD = Infinity;
-    for (const seg of state.data.segments) {
-      const g1 = state.data.gates.find(g => g.id === seg.startGate);
-      if (!g1) continue;
-      const d = haversineM(pos, g1);
-      if (d < bestD) { bestD = d; best = seg; }
-    }
-    if (best && bestD < 50000) {
-      els.subText.textContent = `Ближайший: ${best.name} — ${fmtDist(bestD)} до въезда`;
-    } else {
-      els.subText.textContent = 'GPS активен. Нет участков в радиусе 50 км';
-    }
+    
+    els.gpsStatus.textContent = state.watchId ? 'GPS: активен' : (state.simTimer ? 'GPS: симуляция' : 'GPS: ожидание');
   }
 
   setInterval(() => { if (state.phase === 'TIMING') { state.elapsedMs = Date.now() - state.startTime; render(); } }, 200);
 
-  // ============ GPS ============
   function onPosition(pos) {
     const c = pos.coords;
     const p = { lat:c.latitude, lon:c.longitude, acc:c.accuracy ?? 999, speed:c.speed, rawHeading:c.heading, t: pos.timestamp || Date.now() };
-    if (p.acc > 50) { debugLog(`GPS отброшен (acc ${p.acc.toFixed(0)}м)`); return; }
+    if (p.acc > 50) return;
 
     updateHeading(p);
-    debugLog(`GPS ${p.lat.toFixed(5)},${p.lon.toFixed(5)} acc=${p.acc.toFixed(0)} hdg=${state.heading?.toFixed(0) ?? '—'}`);
-
-    // ВСЕГДА обновляем поля GPS (даже если стоим)
-    const spd = (p.speed != null && p.speed >= 0) ? (p.speed * 3.6) : 0;
-    els.gpsSpeed.textContent = spd.toFixed(0) + ' км/ч';
-    els.heading.textContent = state.heading != null ? Math.round(state.heading) + '°' : '—';
+    state.currentSpeed = (p.speed != null && p.speed >= 0) ? p.speed * 3.6 : 0;
 
     if (state.phase === 'IDLE' && state.lastPoint && state.data.segments.length) {
       for (const seg of state.data.segments) {
@@ -297,12 +437,11 @@
         const dt = (p.t - state.lastAccepted.t) / 1000;
         const inst = dt > 0 ? (d/dt)*3.6 : 0;
         if (d >= 5 && inst >= 3) { state.distanceM += d; state.lastAccepted = p; }
-        else if (inst < 3)      { state.lastAccepted = p; }
+        else if (inst < 3) { state.lastAccepted = p; }
       } else state.lastAccepted = p;
 
       const endGate = state.data.gates.find(g => g.id === state.segment.endGate);
       if (endGate && state.lastPoint && crossedGate(state.lastPoint, p, endGate, state.heading)) finishSegment(p);
-
       state.elapsedMs = Date.now() - state.startTime;
     }
 
@@ -312,14 +451,7 @@
 
   function onError(err) {
     state.phase = 'ERROR';
-    setStatus('Ошибка GPS', 'error');
-    const hints = {
-      1: 'Доступ к GPS запрещён. Настройки → Конфиденциальность → Службы геолокации → включить для Safari и AvgSpeed',
-      2: 'Позиция недоступна. Проверьте, что GPS включён и вы не в помещении без сигнала',
-      3: 'Таймаут GPS. Выйдите на улицу или нажмите «Повторить»',
-    };
-    els.subText.textContent = hints[err.code] || err.message || 'Не удалось получить геолокацию';
-    debugLog(`GPS error ${err.code}: ${err.message}`);
+    els.hintText.textContent = 'Ошибка GPS: ' + (err.code === 1 ? 'доступ запрещён' : err.message);
     render();
   }
 
@@ -329,26 +461,20 @@
     while (H.length > 6) H.shift();
     if (H.length >= 3) {
       const first = H[0], last = H[H.length-1];
-      const d = haversineM(first, last);
-      const dt = (last.t - first.t) / 1000;
+      const d = haversineM(first, last), dt = (last.t - first.t) / 1000;
       if (d >= 8 && dt > 0 && d/dt >= 4) {
         const b = bearing(first, last);
         state.heading = state.heading == null ? b : smoothAngle(state.heading, b, 0.4);
       }
-    } else if (p.rawHeading != null && state.heading == null) {
-      state.heading = p.rawHeading;
-    }
+    } else if (p.rawHeading != null && state.heading == null) state.heading = p.rawHeading;
   }
 
-  // ============ lifecycle ============
   function startSegment(seg, p) {
     state.phase = 'TIMING';
     state.segment = seg;
     state.startTime = p.t;
-    state.elapsedMs = 0;
-    state.distanceM = 0;
+    state.elapsedMs = 0; state.distanceM = 0;
     state.lastAccepted = p;
-    debugLog(`▶ СТАРТ «${seg.name}»`);
     playBeep(660, 120);
     render();
   }
@@ -358,180 +484,15 @@
     const elapsedMs = p.t - state.startTime;
     const elapsedS = elapsedMs / 1000;
     if (elapsedS <= 0) { resetToIdle(); return; }
-    const avgKmh = (seg.distanceM / elapsedS) * 3.6;
-    const over = avgKmh > seg.limit + 0.5;
-
-    els.resultBanner.classList.add('show');
-    els.resultBanner.classList.toggle('pass', !over);
-    els.resultBanner.classList.toggle('fail', over);
-    els.resultTitle.textContent = over
-      ? `🚨 Превышение: ${avgKmh.toFixed(1)} км/ч (лимит ${seg.limit})`
-      : `✅ В норме: ${avgKmh.toFixed(1)} км/ч (лимит ${seg.limit})`;
-    els.resultDesc.textContent = `${seg.name} · ${(seg.distanceM/1000).toFixed(2)} км за ${fmtTime(elapsedMs)}`;
-    els.mainValue.textContent = avgKmh.toFixed(1);
-    els.mainUnit.textContent = 'км/ч итог';
-
+    const avgKmh = (state.distanceM / elapsedS) * 3.6;
     state.phase = 'DONE';
-    debugLog(`■ ФИНИШ «${seg.name}»: ${avgKmh.toFixed(1)} км/ч`);
-    playBeep(over ? 300 : 880, 300);
+    playBeep(avgKmh > seg.limit ? 300 : 880, 300);
+    els.hintText.textContent = `Готово: ${avgKmh.toFixed(1)} км/ч (лимит ${seg.limit})`;
     render();
     setTimeout(() => { if (state.phase === 'DONE') resetToIdle(); }, 10000);
   }
 
   function resetToIdle() {
-    state.phase = 'IDLE';
-    state.segment = null;
-    state.startTime = 0; state.elapsedMs = 0; state.distanceM = 0;
-    state.lastAccepted = null;
-    render();
-  }
-
-  // ============ controls ============
-  els.startBtn.addEventListener('click', async () => {
-    if (state.phase === 'TIMING' || state.phase === 'DONE') resetToIdle();
-    else if (state.phase === 'ERROR') await startTracking();
-    else if (state.watchId != null) stopTracking();
-    else await startTracking();
-  });
-
-  async function startTracking() {
-    if (!navigator.geolocation) { setStatus('GPS недоступен', 'error'); return; }
-    if (!window.isSecureContext) {
-      setStatus('Нужен HTTPS', 'error');
-      els.subText.textContent = 'Геолокация работает только по https://';
-      return;
-    }
-
-    // 1) Сначала GPS (не теряем user gesture)
-    if (state.watchId != null) navigator.geolocation.clearWatch(state.watchId);
-    state.heading = null; state.headingHistory = [];
-    state.lastPoint = null; state.lastAccepted = null;
-    state.phase = 'IDLE';
-    els.subText.textContent = 'Запрашиваем доступ к GPS…';
-    render();
-
-    state.watchId = navigator.geolocation.watchPosition(onPosition, onError, {
-      enableHighAccuracy: true, maximumAge: 0, timeout: 20000,
-    });
-
-    // 2) Потом wakeLock
-    try {
-      if ('wakeLock' in navigator) {
-        state.wakeLock = await navigator.wakeLock.request('screen');
-        state.wakeLock.addEventListener('release', () => { state.wakeLock = null; });
-        debugLog('wakeLock acquired');
-      }
-    } catch (e) { debugLog('wakeLock: ' + e.message); }
-
-    // 3) Диагностика
-    if (navigator.permissions?.query) {
-      try {
-        const perm = await navigator.permissions.query({ name: 'geolocation' });
-        debugLog('perm: ' + perm.state);
-      } catch(e) { debugLog('perm query: ' + e.message); }
-    }
-  }
-
-  function stopTracking() {
-    if (state.watchId != null) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
-    if (state.wakeLock) { state.wakeLock.release().catch(()=>{}); state.wakeLock = null; }
-    resetToIdle();
-    els.subText.textContent = 'Отслеживание остановлено';
-  }
-
-  document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState === 'visible' && state.watchId != null && !state.wakeLock && 'wakeLock' in navigator) {
-      try { state.wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
-    }
-  });
-
-  // ============ beep ============
-  let audioCtx = null;
-  function playBeep(freq, ms) {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.connect(g); g.connect(audioCtx.destination);
-      o.frequency.value = freq; o.type = 'sine';
-      g.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms/1000);
-      o.start(); o.stop(audioCtx.currentTime + ms/1000);
-    } catch(e) {}
-  }
-
-  // ============ settings ============
-  els.settingsBtn.addEventListener('click', () => {
-    els.dataTextarea.value = JSON.stringify(state.data, null, 2);
-    els.settingsDialog.showModal();
-  });
-  els.cancelData.addEventListener('click', () => els.settingsDialog.close());
-  els.saveData.addEventListener('click', () => {
-    try {
-      const parsed = JSON.parse(els.dataTextarea.value);
-      if (!Array.isArray(parsed.gates) || !Array.isArray(parsed.segments)) throw new Error('Ожидаются gates[] и segments[]');
-      state.data = parsed;
-      localStorage.setItem('avgSpeedData', JSON.stringify(parsed));
-      els.settingsDialog.close();
-      updateHeader();
-      resetToIdle();
-    } catch (e) { alert('Ошибка в JSON: ' + e.message); }
-  });
-
-  // ============ Симуляция (кнопка на главном экране) ============
-  els.testSimBtn.addEventListener('click', () => {
-    if (!state.data.segments.length) { alert('Нет сегментов для симуляции'); return; }
-    const seg = state.data.segments[0];
-    const startGate = state.data.gates.find(g => g.id === seg.startGate);
-    const endGate   = state.data.gates.find(g => g.id === seg.endGate);
-    if (!startGate || !endGate) { alert('Ворота сегмента не найдены'); return; }
-
-    state.heading = null; state.headingHistory = []; state.lastPoint = null; state.lastAccepted = null;
-    resetToIdle();
-
-    const dist = haversineM(startGate, endGate);
-    const speedMps = 85 / 3.6, stepM = 30, dtMs = (stepM/speedMps)*1000;
-    const totalSteps = Math.ceil((dist + 200) / stepM);
-    const br = bearing(startGate, endGate);
-    const dLatPerM = Math.cos(rad(br)) / 111320;
-    const dLonPerM = Math.sin(rad(br)) / (111320 * Math.cos(rad(startGate.lat)));
-    const startLat = startGate.lat - dLatPerM * 100;
-    const startLon = startGate.lon - dLonPerM * 100;
-    const startT = Date.now();
-
-    for (let i = 0; i <= totalSteps; i++) {
-      onPosition({
-        coords: {
-          latitude:  startLat + dLatPerM * stepM * i,
-          longitude: startLon + dLonPerM * stepM * i,
-          accuracy: 5, speed: speedMps, heading: br,
-        },
-        timestamp: startT + i * dtMs,
-      });
-    }
-    debugLog('симуляция завершена');
-  });
-
-  // ============ debug ============
-  const debugLines = [];
-  function debugLog(msg) {
-    debugLines.push(new Date().toLocaleTimeString() + ' ' + msg);
-    if (debugLines.length > 30) debugLines.shift();
-    els.debug.textContent = debugLines.join('\n');
-  }
-  let taps = 0, tapTimer = null;
-  els.header.addEventListener('click', () => {
-    taps++; clearTimeout(tapTimer);
-    tapTimer = setTimeout(() => taps = 0, 800);
-    if (taps >= 3) { els.debug.classList.toggle('show'); taps = 0; }
-  });
-
-  // ============ PWA ============
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => debugLog('SW: '+e.message)));
-  }
-
-  updateHeader();
-  render();
-  </script>
-</body>
-</html>
+    if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
+    state.phase = 'IDLE'; state.segment = null;
+    state.startTime = 0; state.elapsedMs = 0; state.distanceM = 0
