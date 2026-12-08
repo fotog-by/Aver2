@@ -1,4 +1,4 @@
-const CACHE = 'avgspeed-v8-final';
+const CACHE = 'avgspeed-v10-colors';
 const ASSETS = [
   './',
   './index.html',
@@ -21,8 +21,6 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  
-  // HTML — network-first (свежесть важнее скорости)
   if (req.mode === 'navigate' || req.destination === 'document') {
     e.respondWith(
       fetch(req)
@@ -35,7 +33,5 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
-  
-  // Статика (иконки, zones.js) — cache-first (скорость важнее)
   e.respondWith(caches.match(req).then(r => r || fetch(req)));
 });
