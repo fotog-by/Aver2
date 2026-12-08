@@ -1,4 +1,4 @@
-const CACHE = 'avgspeed-v10-colors';
+const CACHE = 'avgspeed-v11-nozoom';
 const ASSETS = [
   './',
   './index.html',
