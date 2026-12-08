@@ -1,10 +1,11 @@
-const CACHE = 'avgspeed-v11-nozoom';
+const CACHE = 'avgspeed-v16-radars';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icons/icon.svg',
-  './zones.js'
+  './zones.js',
+  './radars.js'
 ];
 
 self.addEventListener('install', (e) => {
