@@ -19,25 +19,25 @@
     }
     * { box-sizing: border-box; }
     html, body {
-  margin: 0; background: var(--bg); color: var(--fg);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  overscroll-behavior: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-  overflow: hidden;
-  position: fixed;
-  width: 100%;
-  height: 100%;
-}
-body {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  display: flex; flex-direction: column;
-}
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+      height: 100%;
+    }
+    body {
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      display: flex; flex-direction: column;
+    }
 
     .top-controls { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0; }
     .status-btn { background: var(--dark-card); color: var(--fg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -45,7 +45,6 @@ body {
 
     .segment-card { display: flex; align-items: center; justify-content: space-between; background: var(--dark-card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin: 20px 20px 0; gap: 8px; }
     
-    /* Переключатель типа машины */
     .car-type-group { display: flex; gap: 4px; background: var(--bg); border-radius: 12px; padding: 4px; flex-shrink: 0; }
     .car-type-btn {
       background: transparent; border: none; padding: 6px 4px; border-radius: 9px;
@@ -63,7 +62,6 @@ body {
       box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.3);
     }
     .car-type-btn:active { opacity: 0.7; }
-    
     .car-icon { width: 28px; height: 20px; fill: currentColor; }
     .car-icon-truck { width: 32px; height: 24px; }
     .car-type-label { font-size: 8px; font-weight: 700; letter-spacing: 0.5px; color: inherit; line-height: 1; }
@@ -95,23 +93,31 @@ body {
     .target-label { position: absolute; z-index: 16; font-size: 12px; font-weight: 800; color: var(--danger); background: var(--bg); border: 2px solid var(--danger); border-radius: 8px; padding: 2px 6px; pointer-events: none; opacity: 0; transition: opacity 0.3s; white-space: nowrap; }
     .target-label.show { opacity: 1; animation: pulse-red 1s infinite; }
 
-    .stats-row { display: flex; justify-content: space-around; background: var(--dark-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 10px; margin: 20px; }
+    .radar-info {
+      text-align: center; font-size: 12px; color: var(--muted);
+      font-weight: 600; padding: 6px 20px; min-height: 1.4em;
+      line-height: 1.4; transition: color 0.3s;
+    }
+    .radar-info.warn { color: var(--warn); animation: pulse-red 2s infinite; }
+    .radar-info.close { color: var(--danger); font-size: 14px; font-weight: 800; animation: pulse-red 1s infinite; }
+
+    .stats-row { display: flex; justify-content: space-around; background: var(--dark-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 10px; margin: 10px 20px 0; }
     .stat-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .stat-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
     
-    .gps-status { text-align: center; font-size: 11px; color: var(--muted); padding-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .gps-status { text-align: center; font-size: 11px; color: var(--muted); padding: 8px 0 20px; text-transform: uppercase; letter-spacing: 0.5px; }
     
     .debug { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); background: var(--card); border-radius: 8px; padding: 10px; margin: 12px 20px; max-height: 120px; overflow-y: auto; white-space: pre-wrap; display: none; }
     .debug.show { display: block; }
     
     dialog {
-  background: var(--card); color: var(--fg);
-  border: 1px solid var(--border); border-radius: 16px;
-  padding: 20px; max-width: 90vw; width: 500px;
-  max-height: 85vh; overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
+      background: var(--card); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; max-width: 90vw; width: 500px;
+      max-height: 85vh; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     dialog::backdrop { background: rgba(0,0,0,0.8); }
     dialog h2 { margin: 0 0 12px; font-size: 18px; }
     dialog textarea { width: 100%; min-height: 200px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: ui-monospace, monospace; font-size: 12px; resize: vertical; }
@@ -178,6 +184,8 @@ body {
     <div class="hint-text" id="hintText">Нажмите «Старт»</div>
   </div>
 
+  <div class="radar-info" id="radarInfo">Радары не загружены</div>
+
   <div class="stats-row">
     <div class="stat-item">
       <div class="stat-value" id="distanceVal">0.00 км</div>
@@ -217,12 +225,13 @@ body {
   </dialog>
 
   <script src="zones.js"></script>
+  <script src="radars.js"></script>
   <script>
-// Блокировка pinch-zoom на iOS
-document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('gesturechange', e => e.preventDefault());
-document.addEventListener('gestureend', e => e.preventDefault());
-    
+  // Блокировка pinch-zoom на iOS
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('gesturechange', e => e.preventDefault());
+  document.addEventListener('gestureend', e => e.preventDefault());
+
   window.addEventListener('error', (e) => {
     const d = document.getElementById('debug');
     if (d) { d.classList.add('show'); d.textContent = 'JS ERROR: ' + e.message + '\n' + (e.filename || '') + ':' + e.lineno; }
@@ -261,6 +270,36 @@ document.addEventListener('gestureend', e => e.preventDefault());
     return true;
   }
 
+  // ===== Радары =====
+  const HAS_RADARS = typeof window.RADARS !== 'undefined' && Array.isArray(window.RADARS);
+  const radars = HAS_RADARS ? window.RADARS.map((r, i) => ({
+    id: `r${i}`, name: r[0], lat: r[1], lon: r[2], normal: r[3],
+    limitPassenger: r[4], limitTruck: r[5] ?? r[4],
+  })) : [];
+
+  function getRadarLimit(radar, carType = state.carType) {
+    if (!radar) return null;
+    if (carType === 'truck') return radar.limitTruck ?? radar.limitPassenger ?? 90;
+    return radar.limitPassenger ?? 90;
+  }
+
+  function getNearestRadarAhead(pos, heading) {
+    if (!radars.length) return null;
+    let best = null, bestD = Infinity;
+    for (const radar of radars) {
+      const d = haversineM(pos, radar);
+      if (d > 1500) continue;
+      if (heading != null) {
+        const br = bearing(pos, radar);
+        if (angleDiff(br, heading) > 60) continue;
+      }
+      if (d > 500 && radar.normal >= 0 && heading != null && angleDiff(heading, radar.normal) > 90) continue;
+      if (d < bestD) { bestD = d; best = radar; }
+    }
+    return best ? { radar: best, distM: bestD } : null;
+  }
+
+  // ===== Сегменты =====
   function buildDataFromZones(Z) {
     const gates = [], segments = [];
     Z.forEach((row, idx) => {
@@ -276,28 +315,19 @@ document.addEventListener('gestureend', e => e.preventDefault());
 
       gates.push({ id:`z${idx}_a`, lat:lat1, lon:lon1, normal:brFwd, halfWidthM:20, tolDeg:45 });
       gates.push({ id:`z${idx}_b`, lat:lat2, lon:lon2, normal:brFwd, halfWidthM:20, tolDeg:45 });
-      segments.push({
-        id:`z${idx}_f`, name,
-        startGate:`z${idx}_a`, endGate:`z${idx}_b`,
-        distanceM, limitPassenger, limitTruck,
-      });
+      segments.push({ id:`z${idx}_f`, name, startGate:`z${idx}_a`, endGate:`z${idx}_b`, distanceM, limitPassenger, limitTruck });
       
       if (bidirectional) {
         gates.push({ id:`z${idx}_ar`, lat:lat1, lon:lon1, normal:brRev, halfWidthM:20, tolDeg:45 });
         gates.push({ id:`z${idx}_br`, lat:lat2, lon:lon2, normal:brRev, halfWidthM:20, tolDeg:45 });
-        segments.push({
-          id:`z${idx}_r`,
-          name: name.replace(/\(оба напр\.\)/i, '(обр.)'),
-          startGate:`z${idx}_br`, endGate:`z${idx}_ar`,
-          distanceM, limitPassenger, limitTruck,
-        });
+        segments.push({ id:`z${idx}_r`, name: name.replace(/\(оба напр\.\)/i, '(обр.)'), startGate:`z${idx}_br`, endGate:`z${idx}_ar`, distanceM, limitPassenger, limitTruck });
       }
     });
     return { gates, segments };
   }
 
   const HAS_ZONES = typeof window.Z !== 'undefined' && Array.isArray(window.Z);
-  const DATA_VERSION = 'v10-colors';
+  const DATA_VERSION = 'v16-radars';
   let DEFAULT_DATA;
   if (HAS_ZONES && localStorage.getItem('avgSpeedDataVersion') !== DATA_VERSION) {
     DEFAULT_DATA = buildDataFromZones(window.Z);
@@ -315,6 +345,7 @@ document.addEventListener('gestureend', e => e.preventDefault());
     watchId: null, wakeLock: null, autoSearch: true,
     simTimer: null, lastAcceptedTime: 0,
     carType: localStorage.getItem('avgSpeedCarType') || 'passenger',
+    radarBeeped: false,
   };
 
   const $ = id => document.getElementById(id);
@@ -328,7 +359,7 @@ document.addEventListener('gestureend', e => e.preventDefault());
     targetArrow: $('targetArrow'), targetLabel: $('targetLabel'),
     gaugeSvg: $('gaugeSvg'), gaugeContainer: $('gaugeContainer'),
     distanceVal: $('distanceVal'), timeVal: $('timeVal'), currentSpeedVal: $('currentSpeedVal'),
-    gpsStatus: $('gpsStatus'), debug: $('debug'),
+    gpsStatus: $('gpsStatus'), debug: $('debug'), radarInfo: $('radarInfo'),
     settingsDialog: $('settingsDialog'), dataTextarea: $('dataTextarea'),
     saveData: $('saveData'), cancelData: $('cancelData'),
     simSpeedInput: $('simSpeedInput'), simulateBtn: $('simulateBtn'),
@@ -348,7 +379,9 @@ document.addEventListener('gestureend', e => e.preventDefault());
   }
 
   function updateHeader() {
-    els.autoSearchBtn.textContent = `АВТОПОИСК КАМЕР: ${state.autoSearch ? 'ВКЛ' : 'ВЫКЛ'} (${state.data.segments.length})`;
+    const n = state.data.segments.length;
+    const r = radars.length;
+    els.autoSearchBtn.textContent = `УЧАСТКОВ: ${n} · РАДАРОВ: ${r}`;
   }
 
   function updateCarTypeUI() {
@@ -361,6 +394,7 @@ document.addEventListener('gestureend', e => e.preventDefault());
     localStorage.setItem('avgSpeedCarType', type);
     updateCarTypeUI();
     render();
+    if (state.lastPoint && state.heading != null) updateRadarInfo(state.lastPoint, state.heading);
   }
 
   function speedToAngle(speed) {
@@ -378,10 +412,8 @@ document.addEventListener('gestureend', e => e.preventDefault());
     const angle = speedToAngle(clamped);
     els.targetArrow.style.transform = `rotate(${angle}deg)`;
     els.targetArrow.style.opacity = 1;
-
     const radAng = (angle - 90) * R;
-    const cx = 140, cy = 140;
-    const r = 120;
+    const cx = 140, cy = 140, r = 120;
     const x = cx + r * Math.cos(radAng);
     const y = cy + r * Math.sin(radAng);
     els.targetLabel.style.left = (x - 20) + 'px';
@@ -396,12 +428,46 @@ document.addEventListener('gestureend', e => e.preventDefault());
     const V_lim = limit / 3.6;
     const elapsedS = elapsedMs / 1000;
     const maxTotalS = (drivenM + remainingM) / V_lim;
-
     const leftS = maxTotalS - elapsedS;
     if (leftS <= 0) return { mode: 'ok' };
-
     const targetMs = remainingM / leftS;
     return { mode: 'speed', targetSpeed: targetMs * 3.6 };
+  }
+
+  function updateRadarInfo(pos, heading) {
+    const el = els.radarInfo;
+    if (!el) return;
+    if (!radars.length) {
+      el.textContent = 'Радары не загружены (radars.js)';
+      el.className = 'radar-info';
+      return;
+    }
+    if (!pos || heading == null) {
+      el.textContent = 'Ожидание GPS…';
+      el.className = 'radar-info';
+      return;
+    }
+    const nearest = getNearestRadarAhead(pos, heading);
+    if (!nearest) {
+      el.textContent = 'Радаров впереди нет';
+      el.className = 'radar-info';
+      state.radarBeeped = false;
+      return;
+    }
+    const { radar, distM } = nearest;
+    const limit = getRadarLimit(radar);
+    const cur = state.currentSpeed;
+    const over = cur > limit + 5;
+    const close = distM < 300;
+    const carLabel = state.carType === 'truck' ? '🚚' : '🚗';
+    el.textContent = `📷 ${radar.name} · ${fmtDist(distM)} · ${carLabel} ${limit} км/ч${over ? ` · вы ${Math.round(cur)}` : ''}`;
+    el.className = 'radar-info' + (close && over ? ' close' : (over ? ' warn' : ''));
+    if (close && over && !state.radarBeeped) {
+      playBeep(1200, 200);
+      setTimeout(() => playBeep(1200, 200), 300);
+      state.radarBeeped = true;
+    }
+    if (distM > 500) state.radarBeeped = false;
   }
 
   function render() {
@@ -438,7 +504,6 @@ document.addEventListener('gestureend', e => e.preventDefault());
     if (state.phase === 'TIMING' && seg) {
       const remainingM = Math.max(0, seg.distanceM - state.distanceM);
       const calc = computeTarget(seg, state.distanceM, state.elapsedMs, remainingM);
-      
       if (over && calc.mode === 'speed') {
         positionTargetArrow(calc.targetSpeed);
         els.hintText.className = 'hint-text danger';
@@ -488,6 +553,8 @@ document.addEventListener('gestureend', e => e.preventDefault());
 
     updateHeading(p);
     state.currentSpeed = (p.speed != null && p.speed >= 0) ? p.speed * 3.6 : 0;
+
+    if (state.lastPoint && state.heading != null) updateRadarInfo(p, state.heading);
 
     if (state.phase === 'IDLE' && state.lastPoint && state.data.segments.length) {
       for (const seg of state.data.segments) {
@@ -596,6 +663,7 @@ document.addEventListener('gestureend', e => e.preventDefault());
     state.heading = null; state.headingHistory = [];
     state.lastPoint = null; state.lastAccepted = null; state.lastAcceptedTime = 0;
     state.phase = 'IDLE';
+    state.radarBeeped = false;
     els.hintText.textContent = 'Запрашиваем GPS...';
     render();
 
@@ -746,6 +814,7 @@ document.addEventListener('gestureend', e => e.preventDefault());
 
   updateHeader();
   updateCarTypeUI();
+  updateRadarInfo(null, null);
   render();
   </script>
 </body>
